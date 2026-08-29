@@ -33,6 +33,14 @@ fn build_settings_button() -> Button {
         .build()
 }
 
+fn build_pmkid_button() -> Button {
+    Button::builder()
+        .icon_name("dialog-password-symbolic")
+        .tooltip_text("Solicit a PMKID from the selected access point (clientless)")
+        .sensitive(false)
+        .build()
+}
+
 fn build_scan_button() -> Button {
     Button::builder()
         .icon_name("media-playback-start-symbolic")
@@ -343,6 +351,7 @@ pub struct AppGui {
     pub focus_but: Button,
     pub add_but: Button,
     pub deauth_but: IconButton,
+    pub pmkid_but: Button,
     pub capture_but: IconButton,
     pub client_status_bar: Statusbar,
     pub channel_status_bar: Statusbar,
@@ -422,6 +431,8 @@ impl AppGui {
         ));
         deauth_but.set_sensitive(false);
 
+        let pmkid_but = build_pmkid_button();
+
         let capture_but = IconButton::new(globals::CAPTURE_ICON);
         capture_but.set_tooltip_text(Some(
             "Decrypt a handshake or PMKID captured on the selected access point",
@@ -445,6 +456,7 @@ impl AppGui {
         header_bar.pack_start(&Separator::new(Orientation::Vertical));
 
         header_bar.pack_start(&deauth_but.handle);
+        header_bar.pack_start(&pmkid_but);
         header_bar.pack_start(&capture_but.handle);
 
         header_bar.pack_start(&Separator::new(Orientation::Vertical));
@@ -546,6 +558,7 @@ impl AppGui {
             focus_but,
             add_but,
             deauth_but,
+            pmkid_but,
             capture_but,
             client_status_bar,
             channel_status_bar,
