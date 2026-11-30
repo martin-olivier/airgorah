@@ -2,14 +2,10 @@
 
 FROM rust:1.94.1-slim-bookworm AS builder
 
-# Fetch package list
-RUN apt update
-
-# Install build dependencies
-RUN apt install -y build-essential libgtk-4-dev libglib2.0-dev
-
-# Install packaging tools
-RUN apt install -y ruby ruby-dev rubygems rpm zstd libarchive-tools
+# Install build dependencies and packaging tools
+RUN apt-get update && apt-get install -y \
+    build-essential libgtk-4-dev libglib2.0-dev \
+    ruby ruby-dev rubygems rpm zstd libarchive-tools
 
 # Install fpm
 RUN gem install fpm
