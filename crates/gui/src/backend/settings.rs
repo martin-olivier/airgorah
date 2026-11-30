@@ -2,7 +2,7 @@ use crate::globals::*;
 use airgorah_common::deps;
 use airgorah_common::types::Settings;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Per-user config path (`$XDG_CONFIG_HOME/airgorah/config.toml`, falling back to
 /// `~/.config/...`).
@@ -36,26 +36,57 @@ pub fn load_settings() {
     *SETTINGS.lock().unwrap() = settings;
 }
 
+fn write_settings(path: &Path, settings: &Settings) -> Result<(), String> {
+    let contents = toml::to_string(settings).map_err(|err| err.to_string())?;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)
+            .map_err(|err| format!("Could not create {}: {err}", dir.display()))?;
+    }
+    std::fs::write(path, contents)
+        .map_err(|err| format!("Could not write {}: {err}", path.display()))
+}
+
 /// Save settings to the user config file.
-pub fn save_settings(mut settings: Settings) {
+pub fn save_settings(mut settings: Settings) -> Result<(), String> {
     if settings.kill_network_manager && !deps::is_installed(deps::SYSTEMCTL) {
         settings.kill_network_manager = false;
     }
 
-    if let Some(path) = user_config_path() {
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir).ok();
-        }
-        if let Ok(toml_settings) = toml::to_string(&settings) {
-            std::fs::write(&path, toml_settings).ok();
-            log::debug!("settings saved into '{}'", path.display());
-        }
-    }
-
+    let path = user_config_path().ok_or("Could not determine the settings file location")?;
+    write_settings(&path, &settings)?;
+    log::debug!("settings saved into '{}'", path.display());
     *SETTINGS.lock().unwrap() = settings;
+    Ok(())
 }
 
 /// Get the current settings.
 pub fn get_settings() -> Settings {
     SETTINGS.lock().unwrap().clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn can_retry_after_a_failed_settings_write() {
+        let dir =
+            nix::unistd::mkdtemp(&std::env::temp_dir().join("airgorah-settings-XXXXXX")).unwrap();
+        let path = dir.join("config.toml");
+        let settings = Settings {
+            display_hidden_ap: true,
+            ..Default::default()
+        };
+
+        // A directory at the file path forces a write error, even when run as root.
+        std::fs::create_dir(&path).unwrap();
+        assert!(write_settings(&path, &settings).is_err());
+        std::fs::remove_dir(&path).unwrap();
+
+        write_settings(&path, &settings).unwrap();
+        let contents = std::fs::read_to_string(&path).unwrap();
+        let saved: Settings = toml::from_str(&contents).unwrap();
+        assert!(saved.display_hidden_ap);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

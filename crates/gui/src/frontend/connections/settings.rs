@@ -1,5 +1,6 @@
 use crate::backend;
 use crate::frontend::interfaces::*;
+use crate::frontend::widgets::ErrorDialog;
 use crate::types::Settings;
 
 use glib::clone;
@@ -97,9 +98,14 @@ fn connect_save_but(app_data: Rc<AppData>) {
                 kill_network_manager,
             };
 
-            backend::save_settings(settings);
-
-            app_data.settings_gui.window.hide();
+            match backend::save_settings(settings) {
+                Ok(()) => app_data.settings_gui.window.hide(),
+                Err(err) => ErrorDialog::spawn(
+                    &app_data.settings_gui.window,
+                    "Could not save settings",
+                    &err,
+                ),
+            }
         }
     ));
 }
