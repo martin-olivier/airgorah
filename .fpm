@@ -15,8 +15,8 @@
 --depends macchanger
 --depends adwaita-icon-theme
 
-target/debug/airgorah=/usr/bin/airgorah
-target/debug/airgorah-agent=/usr/bin/airgorah-agent
+target/release/airgorah=/usr/bin/airgorah
+target/release/airgorah-agent=/usr/bin/airgorah-agent
 crates/gui/icons/app_icon.png=/usr/share/pixmaps/airgorah.png
 
 package/.desktop=/usr/share/applications/com.molivier.airgorah.desktop
