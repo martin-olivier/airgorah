@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Create builder image
-        run: docker build . -t airgorah_builder
+        run: docker build . --target builder -t airgorah_builder
 
       - name: Clippy
         run: >
@@ -50,16 +50,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Create builder image
-        run: >
-          docker build .
-          -t airgorah_builder
-
       - name: Build project
-        run: >
-          docker run --rm
-          -v ${{ github.workspace }}:/workspace
-          airgorah_builder
+        run: docker build --output . .
 
       - name: Save debian artifact
         uses: actions/upload-artifact@v4
