@@ -34,7 +34,7 @@ COPY . .
 # cached on purpose: a cache mount is shared by every checkout, and cargo
 # detects source changes by mtime, so it could package stale binaries
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
-    cargo build --release && \
+    cargo build --release --locked && \
     mkdir -p /out && \
     fpm -f -t deb -p /out/airgorah_`arch`.deb -a native $DEBIAN_DEPS && \
     fpm -f -t rpm -p /out/airgorah_`arch`.rpm -a native $REDHAT_DEPS && \
