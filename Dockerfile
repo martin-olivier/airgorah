@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y \
     ruby ruby-dev rubygems rpm zstd libarchive-tools
 
 # Install fpm
-RUN gem install fpm
+RUN gem install fpm -v 1.18.0
 
 # Install rustup components
 RUN rustup component add clippy
