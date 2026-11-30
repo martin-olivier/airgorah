@@ -1,4 +1,4 @@
--s dir ./target/debug/airgorah ./target/debug/airgorah-agent ./crates/gui/icons/app_icon.png package README.md LICENSE
+-s dir
 --name airgorah
 --license MIT
 --version 0.9.0
