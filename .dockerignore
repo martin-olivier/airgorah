@@ -1,0 +1,13 @@
+# Version Control
+
+.git
+
+# Build Folder
+
+target
+
+# Build artifacts
+
+*.deb
+*.rpm
+*.tar.zst
