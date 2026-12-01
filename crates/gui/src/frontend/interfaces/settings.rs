@@ -55,14 +55,20 @@ impl SettingsGui {
         let display_hidden_ap = CheckButton::with_label("Display hidden APs");
         display_hidden_ap.set_active(true);
 
+        // A frame labels its direct child. Give that label to the box so the checkbox
+        // keeps its own accessible name.
+        let display_box = Box::new(Orientation::Vertical, 0);
+        display_box.append(&display_hidden_ap);
         let display_frame = Frame::new(Some("Display"));
-        display_frame.set_child(Some(&display_hidden_ap));
+        display_frame.set_child(Some(&display_box));
 
         let kill_network_manager = CheckButton::with_label("Kill network managers");
         kill_network_manager.set_active(true);
 
+        let process_box = Box::new(Orientation::Vertical, 0);
+        process_box.append(&kill_network_manager);
         let process_frame = Frame::new(Some("Process"));
-        process_frame.set_child(Some(&kill_network_manager));
+        process_frame.set_child(Some(&process_box));
 
         let save_but = Button::with_label("Save");
 
