@@ -1,5 +1,6 @@
 use crate::backend;
 use crate::frontend::interfaces::*;
+use crate::frontend::widgets::ErrorDialog;
 use crate::types::Settings;
 
 use glib::clone;
@@ -97,7 +98,15 @@ fn connect_save_but(app_data: Rc<AppData>) {
                 kill_network_manager,
             };
 
-            backend::save_settings(settings);
+            // Keep the dialog open on failure so the user can fix the problem
+            // (e.g. a read-only config file) and retry with the same values.
+            if let Err(e) = backend::save_settings(settings) {
+                return ErrorDialog::spawn(
+                    &app_data.settings_gui.window,
+                    "Save failed",
+                    &e.to_string(),
+                );
+            }
 
             app_data.settings_gui.window.hide();
         }
